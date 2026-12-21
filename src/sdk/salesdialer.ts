@@ -21,6 +21,7 @@ import {
 } from "../dto/salesdialer/index.js";
 import { BaseApiService } from "./base-api.js";
 import axios from "axios";
+import { toRestCustomFields } from "../schema/salesdialer/custom-fields.js";
 
 export class SalesDialerApiService extends BaseApiService {
   constructor() {
@@ -158,7 +159,10 @@ export class SalesDialerApiService extends BaseApiService {
     return this.executeApiCall(url, {
       headers,
       method: "POST",
-      data: requestBody,
+      data: {
+        ...requestBody,
+        custom_fields: toRestCustomFields(requestBody.custom_fields),
+      },
     });
   }
 
@@ -200,7 +204,10 @@ export class SalesDialerApiService extends BaseApiService {
     return this.executeApiCall(url, {
       headers,
       method: "POST",
-      data: requestBody,
+      data: {
+        ...requestBody,
+        custom_fields: toRestCustomFields(requestBody.custom_fields),
+      },
     });
   }
 
@@ -213,7 +220,10 @@ export class SalesDialerApiService extends BaseApiService {
     return this.executeApiCall(url, {
       headers,
       method: "PUT",
-      data: requestBody,
+      data: {
+        ...requestBody,
+        custom_fields: toRestCustomFields(requestBody.custom_fields),
+      },
     });
   }
 
@@ -226,7 +236,13 @@ export class SalesDialerApiService extends BaseApiService {
     return this.executeApiCall(url, {
       headers,
       method: "POST",
-      data: requestBody,
+      data: {
+        ...requestBody,
+        contacts: requestBody.contacts.map((contact) => ({
+          ...contact,
+          custom_fields: toRestCustomFields(contact.custom_fields),
+        })),
+      },
     });
   }
 

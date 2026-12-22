@@ -1,10 +1,5 @@
 import z from "zod";
-
-// Custom Field Schema
-const CustomFieldSchema = z.object({
-  key: z.string().describe("Key of the custom field"),
-  value: z.string().describe("Value of the custom field"),
-});
+import { CustomFieldSchema } from "./custom-fields.js";
 
 // Sales Dialer Contacts Schemas
 export const ListSalesDialerContactsSchema = {
@@ -59,7 +54,7 @@ export const CreateSalesDialerContactSchema = {
     .array(CustomFieldSchema)
     .optional()
     .describe(
-      "Set values for the existing custom fields associated with the contacts. You can find the list of such custom fields along with their Key in your account settings under the 'Custom Fields' section",
+      "Set values for existing custom fields. Each item needs id (or key) and value. Use the key returned by list_salesdialer_custom_fields.",
     ),
 };
 

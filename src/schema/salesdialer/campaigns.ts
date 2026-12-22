@@ -1,4 +1,5 @@
 import z from "zod";
+import { CustomFieldSchema } from "./custom-fields.js";
 
 // Campaign Schemas
 export const ListCampaignsSchema = {
@@ -123,10 +124,6 @@ export const UpdateCampaignSchema = {
 };
 
 // Campaign Contacts Schemas
-const CustomFieldSchema = z.object({
-  key: z.string().describe("Key of the custom field"),
-  value: z.string().describe("Value of the custom field"),
-});
 
 export const ListCampaignContactsSchema = {
   campaign_id: z
@@ -194,6 +191,6 @@ export const AddContactToCampaignSchema = {
     .array(CustomFieldSchema)
     .optional()
     .describe(
-      "Set values for the existing custom fields associated with the contacts. You can find the list of such custom fields along with their Key in your account settings under the 'Custom Fields' section",
+      "Set values for existing custom fields. Each item needs id (or key) and value. Use the key returned by list_salesdialer_custom_fields.",
     ),
 };

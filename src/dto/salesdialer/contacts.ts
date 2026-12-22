@@ -2,8 +2,9 @@ import { BaseSalesDialerDto } from "./base.js";
 
 // Custom Field DTO
 export interface CustomFieldDto {
-  key: string;
-  value: string;
+  id?: number | string;
+  key?: number | string;
+  value: string | number;
 }
 
 // Sales Dialer Contacts DTOs

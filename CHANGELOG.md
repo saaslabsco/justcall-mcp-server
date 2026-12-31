@@ -1,5 +1,11 @@
 # @justcall/mcp-server
 
+## 1.2.5
+
+### Patch Changes
+
+- WEB-5648: Send the caller's credentials to the JustCall API on `/sse`, where every tool call failed with a 403. Unauthorized responses now carry a `WWW-Authenticate` header that points to the endpoint's OAuth metadata.
+
 ## 1.2.4
 
 ### Patch Changes

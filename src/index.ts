@@ -1,13 +1,15 @@
+import type { Connection, ConnectionContext } from "agents";
 import { McpAgent } from "agents/mcp";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAllTools } from "./tools/index.js";
 
 import dotenv from "dotenv";
 import {
   OAUTH_SERVER_METADATA_URL,
+  getAuthenticateHeader,
   getProtectedResourceMetadata,
 } from "./constants/oauth.js";
 import { SERVER_VERSION } from "./constants/version.js";
+import { JustCallMcpServer } from "./server.js";
 
 // Cloudflare Workers types
 interface Env {
@@ -19,16 +21,45 @@ interface ExecutionContext {
   waitUntil(promise: Promise<any>): void;
   passThroughOnException(): void;
 }
+
+/** Kept on an SSE session's connection, so it is dropped when the connection closes. */
+type SseConnectionState = {
+  authorization?: string;
+};
 dotenv.config();
 
 export class JustCallMCP extends McpAgent {
-  server = new McpServer({
-    name: "JustCall MCP",
-    version: SERVER_VERSION,
-  });
+  server = new JustCallMcpServer(
+    {
+      name: "JustCall MCP",
+      version: SERVER_VERSION,
+    },
+    () => this.getSseRequestInfo(),
+  );
 
   async init() {
     registerAllTools(this.server);
+  }
+
+  async onConnect(connection: Connection, context: ConnectionContext) {
+    await super.onConnect(connection, context);
+    // A second connection to a session is rejected, so only the first one sets its credentials
+    if (
+      this.getTransportType() === "sse" &&
+      Array.from(this.getConnections()).length === 1
+    ) {
+      connection.setState({
+        authorization: context.request.headers.get("authorization") ?? undefined,
+      } satisfies SseConnectionState);
+    }
+  }
+
+  private getSseRequestInfo() {
+    if (this.getTransportType() !== "sse") {
+      return undefined;
+    }
+    const [connection] = this.getConnections<SseConnectionState>();
+    return { headers: { authorization: connection?.state?.authorization } };
   }
 }
 
@@ -42,7 +73,7 @@ export default {
         return JustCallMCP.serveSSE("/sse").fetch(request, env, ctx);
       } catch (error) {
         console.error(error);
-        return new Response("Unauthorized", { status: 401 });
+        return unauthorized("/sse");
       }
     }
 
@@ -52,7 +83,7 @@ export default {
         return JustCallMCP.serve("/mcp").fetch(request, env, ctx);
       } catch (error) {
         console.error(error);
-        return new Response("Unauthorized", { status: 401 });
+        return unauthorized("/mcp");
       }
     }
 
@@ -102,6 +133,16 @@ async function fetchOAuthServerMetadata(): Promise<Response> {
       status: 502,
     });
   }
+}
+
+/**
+ * 401 that tells the client where to find the metadata of the endpoint it called
+ */
+function unauthorized(resourcePath: "/mcp" | "/sse"): Response {
+  return new Response("Unauthorized", {
+    status: 401,
+    headers: { "WWW-Authenticate": getAuthenticateHeader(resourcePath) },
+  });
 }
 
 /**

@@ -67,10 +67,12 @@ export function createToolHandler<T>(
  * @returns The auth token
  */
 export function getAuthToken(context?: any): string {
-  const authHeader = context?.requestInfo?.headers.authorization;
-  const apiKey = authHeader?.replace("Bearer ", "");
-  const authToken =
-    apiKey ??
-    `${process.env.JUSTCALL_API_KEY}:${process.env.JUSTCALL_API_SECRET}`;
+  const authHeader = context?.requestInfo?.headers?.authorization;
+  const authToken = authHeader?.replace("Bearer ", "");
+  if (!authToken) {
+    throw new Error(
+      "Not authenticated: the request has no JustCall credentials. Reconnect and sign in again.",
+    );
+  }
   return authToken;
 }

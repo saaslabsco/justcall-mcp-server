@@ -77,6 +77,8 @@ The following endpoints require valid Bearer token authentication:
 - `/sse` - Server-Sent Events endpoint
 - `/sse/message` - SSE message endpoint
 
+A request without a token gets a 401 whose `WWW-Authenticate` header points to the endpoint's protected resource metadata.
+
 ### Authentication Header Format
 
 Include your JustCall API credentials as a Bearer token:

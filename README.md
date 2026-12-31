@@ -221,3 +221,13 @@ The JustCall MCP Server provides 66 tools organized into the following categorie
 
 - **get_sales_dialer_analytics** - Retrieve comprehensive analytics data for sales dialer campaigns
 - **get_salesdialer_agent_analytics** - Retrieve call performance analytics of a specific agent for a campaign.
+
+## Releasing
+
+Versions and deploys are handled by the [release workflow](.github/workflows/release.yml).
+
+1. Add a changeset to your PR with `pnpm changeset`. Do not change the version yourself.
+2. After the merge, the workflow opens or updates a "chore: version packages" PR. It bumps `package.json` and `server.json`, and writes the changelog.
+3. Merge that PR to release. The workflow deploys to Cloudflare, checks that the live server reports the new version, and tags it.
+
+A merge without a changeset is not deployed until the next release. To deploy the current version again, run the workflow by hand from the Actions tab. That works only while no changesets are pending.

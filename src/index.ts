@@ -1,7 +1,7 @@
 import type { Connection, ConnectionContext } from "agents";
 import { McpAgent } from "agents/mcp";
 import { registerAllTools } from "./tools/index.js";
-import { getTokenFromHeader } from "./auth.js";
+import { getAuthTokenFromHeader } from "./tools/utils.js";
 import {
   OAUTH_SERVER_METADATA_URL,
   getAuthenticateHeader,
@@ -150,7 +150,7 @@ function checkOAuthToken(request: Request) {
   if (!authHeader) {
     throw new Error("Authorization header is required");
   }
-  if (!getTokenFromHeader(authHeader)) {
+  if (!getAuthTokenFromHeader(authHeader)) {
     throw new Error("Invalid authorization header");
   }
 }

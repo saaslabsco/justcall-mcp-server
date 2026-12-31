@@ -1,5 +1,3 @@
-import { getTokenFromHeader } from "../auth.js";
-
 export type ToolResponse = {
   content: Array<{ type: "text"; text: string }>;
   structuredContent?: any;
@@ -64,12 +62,22 @@ export function createToolHandler<T>(
 }
 
 /**
+ * Token in an Authorization header, without the `Bearer` scheme, or undefined when there is none.
+ * Scheme names are case-insensitive. A header with another scheme is returned as it is.
+ */
+export function getAuthTokenFromHeader(
+  authHeader: string | null | undefined,
+): string | undefined {
+  return authHeader?.replace(/^Bearer(\s+|$)/i, "").trim() || undefined;
+}
+
+/**
  * Get the auth token from the context
  * @param context - The context of the request
  * @returns The auth token
  */
 export function getAuthToken(context?: any): string {
-  const authToken = getTokenFromHeader(
+  const authToken = getAuthTokenFromHeader(
     context?.requestInfo?.headers?.authorization,
   );
   if (!authToken) {

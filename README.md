@@ -79,6 +79,8 @@ The following endpoints require valid Bearer token authentication:
 
 A request without a token gets a 401 whose `WWW-Authenticate` header points to the endpoint's protected resource metadata.
 
+Each `/sse/message` request must carry the token that opened its session. Any other token gets a 403, so reconnect after getting a new one.
+
 ### Authentication Header Format
 
 Include your JustCall API credentials as a Bearer token:

@@ -1,8 +1,7 @@
 import type { Connection, ConnectionContext } from "agents";
 import { McpAgent } from "agents/mcp";
 import { registerAllTools } from "./tools/index.js";
-
-import dotenv from "dotenv";
+import { getTokenFromHeader } from "./auth.js";
 import {
   OAUTH_SERVER_METADATA_URL,
   getAuthenticateHeader,
@@ -13,8 +12,7 @@ import { JustCallMcpServer } from "./server.js";
 
 // Cloudflare Workers types
 interface Env {
-  JUSTCALL_API_KEY: string;
-  JUSTCALL_API_SECRET: string;
+  MCP_OBJECT: unknown;
 }
 
 interface ExecutionContext {
@@ -26,7 +24,6 @@ interface ExecutionContext {
 type SseConnectionState = {
   authorization?: string;
 };
-dotenv.config();
 
 export class JustCallMCP extends McpAgent {
   server = new JustCallMcpServer(
@@ -153,8 +150,7 @@ function checkOAuthToken(request: Request) {
   if (!authHeader) {
     throw new Error("Authorization header is required");
   }
-  const token = authHeader.replace("Bearer ", "");
-  if (!token) {
+  if (!getTokenFromHeader(authHeader)) {
     throw new Error("Invalid authorization header");
   }
 }

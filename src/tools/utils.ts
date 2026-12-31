@@ -1,3 +1,5 @@
+import { getTokenFromHeader } from "../auth.js";
+
 export type ToolResponse = {
   content: Array<{ type: "text"; text: string }>;
   structuredContent?: any;
@@ -67,8 +69,9 @@ export function createToolHandler<T>(
  * @returns The auth token
  */
 export function getAuthToken(context?: any): string {
-  const authHeader = context?.requestInfo?.headers?.authorization;
-  const authToken = authHeader?.replace("Bearer ", "");
+  const authToken = getTokenFromHeader(
+    context?.requestInfo?.headers?.authorization,
+  );
   if (!authToken) {
     throw new Error(
       "Not authenticated: the request has no JustCall credentials. Reconnect and sign in again.",

@@ -4,7 +4,7 @@
 
 ### Patch Changes
 
-- WEB-5648: Send the caller's credentials to the JustCall API on `/sse`, where every tool call failed with a 403. Unauthorized responses now carry a `WWW-Authenticate` header that points to the endpoint's OAuth metadata.
+- WEB-5648: Send the caller's credentials to the JustCall API on `/sse`, where every tool call failed with a 403. Unauthorized responses now carry a `WWW-Authenticate` header that points to the endpoint's OAuth metadata. The `Bearer` scheme is accepted in any letter case, and the unused `JUSTCALL_API_KEY` and `JUSTCALL_API_SECRET` settings are removed.
 
 ## 1.2.4
 

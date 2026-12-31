@@ -60,9 +60,10 @@ jobs:
       - id: check
         run: |
           version=$(jq -r .version package.json)
+          # On its own line so that a failed lookup stops the job instead of looking like a missing tag
+          tag=$(git ls-remote origin "refs/tags/v$version")
           deploy=true
-          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] &&
-            [ -n "$(git ls-remote origin "refs/tags/v$version")" ]; then
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && [ -n "$tag" ]; then
             deploy=false
             echo "v$version is already released, so nothing was deployed. Add a changeset to release a change." >> "$GITHUB_STEP_SUMMARY"
           fi

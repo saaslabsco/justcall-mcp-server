@@ -3,7 +3,11 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAllTools } from "./tools/index.js";
 
 import dotenv from "dotenv";
-import { OAUTH2_CONFIG } from "./constants/oauth.js";
+import {
+  OAUTH_SERVER_METADATA_URL,
+  getProtectedResourceMetadata,
+} from "./constants/oauth.js";
+import { SERVER_VERSION } from "./constants/version.js";
 
 // Cloudflare Workers types
 interface Env {
@@ -20,7 +24,7 @@ dotenv.config();
 export class JustCallMCP extends McpAgent {
   server = new McpServer({
     name: "JustCall MCP",
-    version: "0.0.1",
+    version: SERVER_VERSION,
   });
 
   async init() {
@@ -59,10 +63,13 @@ export default {
 
     // OAuth authorization server metadata
     if (url.pathname === "/.well-known/oauth-authorization-server") {
-      return new Response(JSON.stringify(OAUTH2_CONFIG), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
+      return fetchOAuthServerMetadata();
+    }
+
+    // OAuth protected resource metadata
+    const resourceMetadata = getProtectedResourceMetadata(url.pathname);
+    if (resourceMetadata) {
+      return Response.json(resourceMetadata);
     }
 
     // OpenAI Apps challenge endpoint
@@ -76,6 +83,26 @@ export default {
     return new Response("Not found", { status: 404 });
   },
 };
+
+/**
+ * Return the authorization server metadata that the Developer API publishes
+ */
+async function fetchOAuthServerMetadata(): Promise<Response> {
+  try {
+    const response = await fetch(OAUTH_SERVER_METADATA_URL, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) {
+      throw new Error(`Developer API returned ${response.status}`);
+    }
+    return Response.json(await response.json());
+  } catch (error) {
+    console.error("Failed to load OAuth server metadata", error);
+    return new Response("OAuth server metadata is unavailable", {
+      status: 502,
+    });
+  }
+}
 
 /**
  * Check the OAuth token from the request

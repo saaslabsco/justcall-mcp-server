@@ -91,7 +91,8 @@ Authorization: Bearer <JUSTCALL_API_KEY>:<JUSTCALL_API_SECRET>
 The following endpoints are publicly accessible:
 
 - `/health` - Health check endpoint (returns 200 OK)
-- `/.well-known/oauth-authorization-server` - OAuth2 authorization server metadata
+- `/.well-known/oauth-authorization-server` - OAuth2 authorization server metadata, read from the JustCall Developer API
+- `/.well-known/oauth-protected-resource`, plus `/mcp` and `/sse` below it - OAuth2 protected resource metadata for each endpoint
 
 ### API Usage & Rate Limits
 

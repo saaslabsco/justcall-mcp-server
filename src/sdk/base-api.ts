@@ -1,7 +1,6 @@
 import { Axios, AxiosResponse } from "axios";
-import * as packageJson from "../../package.json";
+import { SERVER_VERSION as version } from "../constants/version.js";
 
-const version = packageJson.default.version;
 export abstract class BaseApiService {
   private readonly SERVER_NAME = "JustCall-MCP-Server";
 

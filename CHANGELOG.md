@@ -1,5 +1,12 @@
 # @justcall/mcp-server
 
+## 1.2.4
+
+### Patch Changes
+
+- 0d87ec0: Fix Sales Dialer custom_fields writes so MCP sends REST `{ id, value }` payloads. Accept `key` as an alias for `id`.
+- WEB-5648: Publish OAuth protected resource metadata for `/mcp`, `/sse` and the server root, and return the authorization server metadata from the Developer API. The server now reports its package version to clients.
+
 ## 1.2.3
 
 ### Patch Changes

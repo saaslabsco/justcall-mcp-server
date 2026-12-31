@@ -1,7 +1,7 @@
 {
   "name": "@justcall/mcp-server",
   "description": "JustCall MCP Server",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "module": "src/index.ts",
@@ -35,7 +35,8 @@
     "dev:stdio-example": "tsx examples/stdio-client.ts",
     "dev:sse-example": "tsx examples/sse-client.ts",
     "dev:shttp-example": "tsx examples/shttp-client.ts",
-    "inspector": "mcp-inspector"
+    "inspector": "mcp-inspector",
+    "version-packages": "changeset version && node scripts/sync-server-json.mjs"
   },
   "files": [
     "dist",

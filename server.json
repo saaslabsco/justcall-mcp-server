@@ -1,30 +1,73 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "host.justcall.mcp/justcall-mcp-server",
-  "description": "JustCall MCP Server enables LLMs and AI agents to make voice calls and send SMS via JustCall APIs.",
   "title": "JustCall MCP Server",
+  "description": "JustCall MCP Server enables LLMs and AI agents to make voice calls and send SMS via JustCall APIs.",
+  "version": "1.2.4",
+  "websiteUrl": "https://developer.justcall.io/docs/mcp",
+  "icons": [
+    {
+      "src": "https://cdn.justcall.io/assets-marketing/images/favicon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "45x44"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/saaslabsco/justcall-mcp-server",
     "source": "github"
   },
-  "websiteUrl": "https://justcall.io",
-  "version": "1.2.1",
-  "icons": [
-    {
-      "mimeType": "image/png",
-      "src": "https://cdn.justcall.io/assets-marketing/images/favicon.png",
-      "sizes": ["45x44"],
-      "theme": "light"
-    }
-  ],
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mcp.justcall.host/mcp"
+      "url": "https://mcp.justcall.host/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "JustCall API key and secret, sent as a Bearer token",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer {api_key}:{api_secret}",
+          "variables": {
+            "api_key": {
+              "description": "JustCall API key",
+              "isRequired": true,
+              "isSecret": true
+            },
+            "api_secret": {
+              "description": "JustCall API secret",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
     },
     {
       "type": "sse",
-      "url": "https://mcp.justcall.host/sse"
+      "url": "https://mcp.justcall.host/sse",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "JustCall API key and secret, sent as a Bearer token",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer {api_key}:{api_secret}",
+          "variables": {
+            "api_key": {
+              "description": "JustCall API key",
+              "isRequired": true,
+              "isSecret": true
+            },
+            "api_secret": {
+              "description": "JustCall API secret",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,36 @@
+name: Pull request
+
+on:
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check types and changeset
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # changeset status compares the branch with master
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Check types
+        run: pnpm exec tsc --noEmit
+      # Only a warning, because docs and CI changes do not need a release
+      - name: Look for a changeset
+        run: |
+          if ! pnpm exec changeset status --since=origin/master; then
+            echo "::warning::No changeset found, so merging this PR will not release it. Run 'pnpm changeset' if it changes the server."
+          fi

@@ -38,3 +38,10 @@ export function getProtectedResourceMetadata(pathname: string) {
     resource_documentation: "https://developer.justcall.io/docs/mcp",
   };
 }
+
+/**
+ * `WWW-Authenticate` value for a 401 from an endpoint, pointing to that endpoint's metadata.
+ */
+export function getAuthenticateHeader(resourcePath: "/mcp" | "/sse"): string {
+  return `Bearer resource_metadata="${MCP_ORIGIN}${PROTECTED_RESOURCE_PATH}${resourcePath}"`;
+}

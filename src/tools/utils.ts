@@ -62,15 +62,28 @@ export function createToolHandler<T>(
 }
 
 /**
+ * Token in an Authorization header, without the `Bearer` scheme, or undefined when there is none.
+ * Scheme names are case-insensitive. A header with another scheme is returned as it is.
+ */
+export function getAuthTokenFromHeader(
+  authHeader: string | null | undefined,
+): string | undefined {
+  return authHeader?.replace(/^Bearer(\s+|$)/i, "").trim() || undefined;
+}
+
+/**
  * Get the auth token from the context
  * @param context - The context of the request
  * @returns The auth token
  */
 export function getAuthToken(context?: any): string {
-  const authHeader = context?.requestInfo?.headers.authorization;
-  const apiKey = authHeader?.replace("Bearer ", "");
-  const authToken =
-    apiKey ??
-    `${process.env.JUSTCALL_API_KEY}:${process.env.JUSTCALL_API_SECRET}`;
+  const authToken = getAuthTokenFromHeader(
+    context?.requestInfo?.headers?.authorization,
+  );
+  if (!authToken) {
+    throw new Error(
+      "Not authenticated: the request has no JustCall credentials. Reconnect and sign in again.",
+    );
+  }
   return authToken;
 }

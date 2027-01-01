@@ -1,34 +1,78 @@
+import {
+  getAgentByName,
+  type AgentNamespace,
+  type Connection,
+  type ConnectionContext,
+} from "agents";
 import { McpAgent } from "agents/mcp";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAllTools } from "./tools/index.js";
-
-import dotenv from "dotenv";
+import { getAuthTokenFromHeader } from "./tools/utils.js";
 import {
   OAUTH_SERVER_METADATA_URL,
+  getAuthenticateHeader,
   getProtectedResourceMetadata,
 } from "./constants/oauth.js";
 import { SERVER_VERSION } from "./constants/version.js";
+import { JustCallMcpServer } from "./server.js";
 
 // Cloudflare Workers types
 interface Env {
-  JUSTCALL_API_KEY: string;
-  JUSTCALL_API_SECRET: string;
+  MCP_OBJECT: AgentNamespace<JustCallMCP>;
 }
 
 interface ExecutionContext {
   waitUntil(promise: Promise<any>): void;
   passThroughOnException(): void;
 }
-dotenv.config();
+
+/** Kept on an SSE session's connection, so it is dropped when the connection closes. */
+type SseConnectionState = {
+  authorization?: string;
+};
 
 export class JustCallMCP extends McpAgent {
-  server = new McpServer({
-    name: "JustCall MCP",
-    version: SERVER_VERSION,
-  });
+  server = new JustCallMcpServer(
+    {
+      name: "JustCall MCP",
+      version: SERVER_VERSION,
+    },
+    () => this.getSseRequestInfo(),
+  );
 
   async init() {
     registerAllTools(this.server);
+  }
+
+  async onConnect(connection: Connection, context: ConnectionContext) {
+    await super.onConnect(connection, context);
+    // A second connection to a session is rejected, so only the first one sets its credentials
+    if (
+      this.getTransportType() === "sse" &&
+      Array.from(this.getConnections()).length === 1
+    ) {
+      connection.setState({
+        authorization: context.request.headers.get("authorization") ?? undefined,
+      } satisfies SseConnectionState);
+    }
+  }
+
+  /**
+   * Whether an Authorization header holds the token that opened this SSE session
+   */
+  async isSseSessionOwner(authHeader: string | null): Promise<boolean> {
+    const token = getAuthTokenFromHeader(authHeader);
+    const sessionToken = getAuthTokenFromHeader(
+      this.getSseRequestInfo()?.headers.authorization,
+    );
+    return token !== undefined && token === sessionToken;
+  }
+
+  private getSseRequestInfo() {
+    if (this.getTransportType() !== "sse") {
+      return undefined;
+    }
+    const [connection] = this.getConnections<SseConnectionState>();
+    return { headers: { authorization: connection?.state?.authorization } };
   }
 }
 
@@ -39,11 +83,17 @@ export default {
     if (url.pathname === "/sse" || url.pathname === "/sse/message") {
       try {
         checkOAuthToken(request);
-        return JustCallMCP.serveSSE("/sse").fetch(request, env, ctx);
       } catch (error) {
         console.error(error);
-        return new Response("Unauthorized", { status: 401 });
+        return unauthorized("/sse");
       }
+      if (!(await canUseSseSession(request, env))) {
+        return new Response(
+          "Session not found, or opened with other credentials. Reconnect to start a new session.",
+          { status: 403 },
+        );
+      }
+      return JustCallMCP.serveSSE("/sse").fetch(request, env, ctx);
     }
 
     if (url.pathname === "/mcp") {
@@ -52,7 +102,7 @@ export default {
         return JustCallMCP.serve("/mcp").fetch(request, env, ctx);
       } catch (error) {
         console.error(error);
-        return new Response("Unauthorized", { status: 401 });
+        return unauthorized("/mcp");
       }
     }
 
@@ -105,6 +155,30 @@ async function fetchOAuthServerMetadata(): Promise<Response> {
 }
 
 /**
+ * 401 that tells the client where to find the metadata of the endpoint it called
+ */
+function unauthorized(resourcePath: "/mcp" | "/sse"): Response {
+  return new Response("Unauthorized", {
+    status: 401,
+    headers: { "WWW-Authenticate": getAuthenticateHeader(resourcePath) },
+  });
+}
+
+/**
+ * Check that an SSE message comes from the caller who opened its session. Tools run with the
+ * session's credentials, so knowing the session ID must not be enough to call them.
+ */
+async function canUseSseSession(request: Request, env: Env): Promise<boolean> {
+  const url = new URL(request.url);
+  const sessionId = url.searchParams.get("sessionId");
+  if (url.pathname !== "/sse/message" || !sessionId) {
+    return true;
+  }
+  const agent = await getAgentByName(env.MCP_OBJECT, `sse:${sessionId}`);
+  return agent.isSseSessionOwner(request.headers.get("authorization"));
+}
+
+/**
  * Check the OAuth token from the request
  */
 function checkOAuthToken(request: Request) {
@@ -112,8 +186,7 @@ function checkOAuthToken(request: Request) {
   if (!authHeader) {
     throw new Error("Authorization header is required");
   }
-  const token = authHeader.replace("Bearer ", "");
-  if (!token) {
+  if (!getAuthTokenFromHeader(authHeader)) {
     throw new Error("Invalid authorization header");
   }
 }

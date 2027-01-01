@@ -50,10 +50,7 @@
    * Environment Variables
    * https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables
    */
-  "vars": {
-    "JUSTCALL_API_KEY": "",
-    "JUSTCALL_API_SECRET": "",
-  },
+  // "vars": { "MY_VARIABLE": "production_value" }
   /**
    * Note: Use secrets to store sensitive data.
    * https://developers.cloudflare.com/workers/configuration/secrets/

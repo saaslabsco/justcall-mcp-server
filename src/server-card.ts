@@ -87,5 +87,5 @@ function matchesEtag(ifNoneMatch: string | null, etag: string): boolean {
   return (ifNoneMatch ?? "")
     .split(",")
     .map((value) => value.trim().replace(/^W\//, ""))
-    .some((value) => value === "*" || value === etag);
+    .includes(etag);
 }

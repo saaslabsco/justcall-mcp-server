@@ -3,7 +3,7 @@
   "name": "host.justcall.mcp/justcall-mcp-server",
   "title": "JustCall MCP Server",
   "description": "JustCall MCP Server enables LLMs and AI agents to make voice calls and send SMS via JustCall APIs.",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "websiteUrl": "https://developer.justcall.io/docs/mcp",
   "icons": [
     {

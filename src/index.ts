@@ -14,6 +14,7 @@ import {
 } from "./constants/oauth.js";
 import { SERVER_VERSION } from "./constants/version.js";
 import { JustCallMcpServer } from "./server.js";
+import { SERVER_CARD_PATH, serveServerCard } from "./server-card.js";
 
 // Cloudflare Workers types
 interface Env {
@@ -104,6 +105,10 @@ export default {
         console.error(error);
         return unauthorized("/mcp");
       }
+    }
+
+    if (url.pathname === SERVER_CARD_PATH) {
+      return serveServerCard(request);
     }
 
     // Health check endpoint

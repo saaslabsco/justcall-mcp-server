@@ -1,5 +1,11 @@
 # @justcall/mcp-server
 
+## 1.2.6
+
+### Patch Changes
+
+- JCA-438: Serve the MCP server card at `/mcp/server-card`, built from `server.json` and the running version.
+
 ## 1.2.5
 
 ### Patch Changes

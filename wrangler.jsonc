@@ -9,6 +9,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "justcall-mcp-server",
+  "account_id": "8b9ac06ab1f394085d79852cdad25529",
   "main": "src/index.ts",
   "compatibility_date": "2025-03-10",
   "compatibility_flags": ["nodejs_compat"],

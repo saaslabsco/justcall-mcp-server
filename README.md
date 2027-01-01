@@ -221,3 +221,28 @@ The JustCall MCP Server provides 66 tools organized into the following categorie
 
 - **get_sales_dialer_analytics** - Retrieve comprehensive analytics data for sales dialer campaigns
 - **get_salesdialer_agent_analytics** - Retrieve call performance analytics of a specific agent for a campaign.
+
+## Releasing
+
+Versions and deploys are handled by the [release workflow](.github/workflows/release.yml).
+
+1. Add a changeset to your PR with `pnpm changeset`. Do not change the version yourself.
+2. After the merge, the workflow opens or updates a "chore: version packages" PR. It bumps `package.json` and `server.json`, and writes the changelog.
+3. Merge that PR to release. The workflow deploys to Cloudflare, checks that the live server reports the new version, and tags it.
+
+A merge without a changeset, including a dependency update, normally stays undeployed until the next release. The exception is when the last release failed: its version has no tag yet, so the next merge deploys `master` under that version.
+
+Publishing `server.json` to the MCP registry is not part of the workflow and is still done by hand.
+
+### Deploying again
+
+Run the workflow by hand from the Actions tab. It deploys everything on `master` under the current version, including merges that had no changeset. If that version is already released, it does nothing while changesets are pending.
+
+Do not re-run an old run to deploy an old version. The workflow refuses when a newer version is released.
+
+### Rolling back
+
+1. Run `pnpm exec wrangler rollback` to put the previous deployment back. This needs Cloudflare access.
+2. Revert the faulty PR and add a changeset to the revert, then release it as usual.
+
+Do not revert the version PR. That only undoes the version bump, and the faulty code stays on `master`.
